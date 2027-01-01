@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TEN — biriktirici</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cobalt: #0c4a8a;
+        --cobalt-dark: #073361;
+        --amber: #e69d1a;
+        --amber-deep: #b86614;
+        --amber-light: #f5c349;
+        --ink: #0d3b6e;
+        --cream: #fff6df;
+        --spine-w: 92px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        color: var(--ink);
+        background-color: var(--amber);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Gravür / saat kulesi esintili arka plan dokusu */
+      .engraving-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            circle at 75% 22%,
+            rgba(255, 224, 130, 0.35),
+            transparent 48%
+          ),
+          linear-gradient(180deg, #dc8b18 0%, #e79f1b 45%, #d67e16 100%);
+      }
+
+      .engraving-bg svg {
+        width: 100%;
+        height: 100%;
+        opacity: 0.24;
+        object-fit: cover;
+      }
+
+      /* Sol sabit kobalt sırt / navigasyon şeridi */
+      .spine {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--spine-w);
+        background: linear-gradient(
+          180deg,
+          var(--cobalt) 0%,
+          var(--cobalt-dark) 100%
+        );
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 0.4rem;
+        box-shadow: 4px 0 0 rgba(12, 74, 138, 0.25);
+      }
+
+      .brand-vertical {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-decoration: none;
+        color: var(--cream);
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        font-size: 1rem;
+        text-transform: uppercase;
+        padding: 0.4rem 0;
+      }
+
+      .spine-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        align-items: center;
+      }
+
+      .spine-nav a {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-decoration: none;
+        color: rgba(255, 246, 223, 0.78);
+        font-size: 0.92rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.2rem;
+        border-left: 2px solid transparent;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+      }
+
+      .spine-nav a:hover,
+      .spine-nav a.active {
+        color: var(--cream);
+        border-left-color: var(--amber-light);
+      }
+
+      .spine-mark {
+        color: var(--amber-light);
+        font-family: "Playfair Display", serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      /* Ana sayfa alanı */
+      .page {
+        position: relative;
+        z-index: 1;
+        margin-left: var(--spine-w);
+        padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem) 5rem;
+        max-width: 1220px;
+      }
+
+      .cover-hero {
+        border-bottom: 3px solid var(--cobalt);
+        padding-bottom: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .kicker {
+        font-style: italic;
+        font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+        color: var(--cream);
+        text-shadow: 0 2px 0 rgba(12, 74, 138, 0.55);
+        margin: 0 0 0.25rem;
+      }
+
+      .display-title {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(4.2rem, 13vw, 9.5rem);
+        line-height: 0.88;
+        letter-spacing: 0.06em;
+        color: var(--cobalt);
+        text-transform: uppercase;
+        text-shadow: 3px 3px 0 rgba(255, 246, 223, 0.45);
+      }
+
+      .hero-sub {
+        margin-top: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .hero-sub p {
+        margin: 0;
+        max-width: 60ch;
+        font-size: 1.2rem;
+        line-height: 1.5;
+        font-weight: 600;
+        background: rgba(255, 246, 223, 0.72);
+        padding: 0.55rem 0.9rem;
+        border-left: 4px solid var(--cobalt);
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .filter-btn {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.82rem;
+        padding: 0.55rem 1.05rem;
+        border: 2px solid var(--cobalt);
+        background: rgba(255, 246, 223, 0.75);
+        color: var(--cobalt);
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: var(--cobalt);
+        color: var(--cream);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .posts {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+      }
+
+      .post-card {
+        background: rgba(247, 192, 68, 0.88);
+        border: 2.5px solid var(--cobalt);
+        box-shadow: 7px 7px 0 var(--cobalt);
+        padding: 1.6rem 1.75rem;
+      }
+
+      .post-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: "Playfair Display", serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--cobalt-dark);
+        border-bottom: 1.5px solid rgba(12, 74, 138, 0.35);
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .post-card h2 {
+        margin: 0 0 0.65rem;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+        line-height: 1.12;
+        color: var(--cobalt);
+      }
+
+      .post-card p {
+        margin: 0 0 1rem;
+        font-size: 1.18rem;
+        line-height: 1.65;
+      }
+
+      .read-link {
+        display: inline-block;
+        text-decoration: none;
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 0.82rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        background: var(--cobalt);
+        color: var(--cream);
+        padding: 0.55rem 1.1rem;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+      }
+
+      .read-link:hover {
+        background: var(--cobalt-dark);
+        transform: translate(-1px, -1px);
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .side-box {
+        background: var(--cobalt);
+        color: var(--cream);
+        padding: 1.35rem 1.4rem;
+        box-shadow: 6px 6px 0 rgba(184, 102, 20, 0.75);
+      }
+
+      .side-box h3 {
+        margin: 0 0 0.8rem;
+        font-family: "Playfair Display", serif;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.95rem;
+        color: var(--amber-light);
+        border-bottom: 1px solid rgba(255, 246, 223, 0.25);
+        padding-bottom: 0.45rem;
+      }
+
+      .side-box ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .side-box a {
+        color: var(--cream);
+        text-decoration: none;
+        font-size: 1.08rem;
+      }
+
+      .side-box a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .side-box p {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.55;
+        color: rgba(255, 246, 223, 0.9);
+      }
+
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .spine {
+          position: sticky;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: auto;
+          width: 100%;
+          height: auto;
+          flex-direction: row;
+          padding: 0.75rem 1rem;
+          box-shadow: 0 3px 0 rgba(12, 74, 138, 0.25);
+        }
+
+        .brand-vertical,
+        .spine-nav a {
+          writing-mode: horizontal-tb;
+          transform: none;
+          font-size: 0.82rem;
+          letter-spacing: 0.1em;
+        }
+
+        .spine-nav a.active {
+          border-left: none;
+          border-bottom: 2px solid var(--amber-light);
+        }
+
+        .spine-nav {
+          flex-direction: row;
+          gap: 0.6rem;
+          flex-wrap: wrap;
+        }
+
+        .spine-mark {
+          display: none;
+        }
+
+        .page {
+          margin-left: 0;
+          padding-top: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="engraving-bg" aria-hidden="true">
+      <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#7a3b08" stroke-width="2" fill="none">
+          <!-- Gravür tarama çizgileri -->
+          <path
+            d="M0 70 H1200 M0 130 H1200 M0 190 H1200 M0 250 H1200 M0 310 H1200 M0 370 H1200"
+            stroke-opacity="0.35"
+          />
+          <!-- Saat kulesi ve kubbe silüetleri -->
+          <polygon points="360,900 445,140 530,900" />
+          <rect x="610" y="340" width="160" height="560" />
+          <path d="M610 340 Q690 190 770 340 Z" />
+          <rect x="830" y="420" width="210" height="480" />
+          <path d="M830 420 Q935 270 1040 420 Z" />
+          <!-- Saat kadranları -->
+          <circle cx="445" cy="520" r="46" />
+          <line x1="445" y1="520" x2="445" y2="486" />
+          <line x1="445" y1="520" x2="472" y2="528" />
+          <circle cx="690" cy="560" r="42" />
+          <line x1="690" y1="560" x2="670" y2="538" />
+          <line x1="690" y1="560" x2="718" y2="560" />
+          <circle cx="935" cy="590" r="50" />
+          <line x1="935" y1="590" x2="935" y2="552" />
+          <line x1="935" y1="590" x2="964" y2="608" />
+        </g>
+      </svg>
+    </div>
+
+    <aside class="spine" aria-label="Cilt ve gezinme">
+      <a href="index.html" class="brand-vertical">biriktirici</a>
+      <nav class="spine-nav">
+        <a href="ten.html" class="active">Ten</a>
+        <a href="zetsu.html">Zetsu</a>
+        <a href="ren.html">Ren</a>
+        <a href="hatsu.html">Hatsu</a>
+      </nav>
+      <span class="spine-mark">NO. 01</span>
+    </aside>
+
+    <div class="page">
+      <header class="cover-hero">
+        <p class="kicker">biriktirici · saat ve odak defteri</p>
+        <h1 class="display-title">TEN</h1>
+        <div class="hero-sub">
+          <p>
+            Kayıp sanılan zamanın izlerini kazımak için. En çok da içimdeki gücü
+            doğru şekilde biçimlendirmeyi öğreneceğim güzel bir antreman sahası
+            yaratmak için.
+          </p>
+        </div>
+      </header>
+
+      <div class="filters" role="tablist" aria-label="Kategori filtreleri">
+        <button class="filter-btn active" data-filter="all">Tümü</button>
+        <button class="filter-btn" data-filter="zaman">Zaman</button>
+        <button class="filter-btn" data-filter="deneme">Deneme</button>
+        <button class="filter-btn" data-filter="not">Notlar</button>
+      </div>
+
+      <div class="layout">
+        <main class="posts">
+          <article class="post-card" id="yazi-1" data-category="zaman">
+            <div class="post-meta">
+              <span>Zaman</span>
+              <time datetime="2027-01-01">1 Ocak 2027</time>
+            </div>
+            <h2>Gri Dakikaların Dışında</h2>
+            <p>
+              Dakikaları tasarruf edilecek bir bakiyeye çevirdiğimizde,
+              dinlemenin ve beklemenin değeri görünmez oluyor. Bazı metinler
+              ancak acele edilmediğinde açılıyor.
+            </p>
+            <a href="yazi/yazi1.html" class="read-link">Devamını Oku →</a>
+          </article>
+
+          <article class="post-card" id="yazi-2" data-category="deneme">
+            <div class="post-meta">
+              <span>Deneme</span>
+              <time datetime="2026-12-22">22 Aralık 2026</time>
+            </div>
+            <h2>Gravür Kenarındaki Boşluk</h2>
+            <p>
+              İyi bir sayfa yalnızca mürekkeple değil, gözün nefes alabildiği
+              boşluklarla kurulur. İnce çizgiler yoğunlaştıkça tek bir kalın
+              başlık tüm ağırlığı taşır.
+            </p>
+            <a href="yazi/yazi1.html" class="read-link">Devamını Oku →</a>
+          </article>
+
+          <article class="post-card" id="yazi-3" data-category="not">
+            <div class="post-meta">
+              <span>Notlar</span>
+              <time datetime="2026-12-10">10 Aralık 2026</time>
+            </div>
+            <h2>Küçük Bir Okuma Listesi</h2>
+            <p>
+              Masada açık duran defterler, çeviri denemeleri ve altı çizilmiş
+              paragraflardan kalan kısa izlenimler.
+            </p>
+            <a href="yazi/yazi1.html" class="read-link">Devamını Oku →</a>
+          </article>
+        </main>
+
+        <aside class="sidebar">
+          <div class="side-box">
+            <h3>İçindekiler</h3>
+            <ul>
+              <li>
+                <a href="yazi/yazi1.html">01 · Gri Dakikaların Dışında</a>
+              </li>
+              <li>
+                <a href="yazi/yazi1.html">02 · Gravür Kenarındaki Boşluk</a>
+              </li>
+              <li>
+                <a href="yazi/yazi1.html">03 · Küçük Bir Okuma Listesi</a>
+              </li>
+            </ul>
+          </div>
+          <div class="side-box">
+            <h3>Cilt Notu</h3>
+            <p>
+              Her başlık kendi sayfasına açılır. İstersen gravür arka planını
+              <code>.engraving-bg</code> içine bir görselle değiştirebilirsin.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const filterBtns = document.querySelectorAll(".filter-btn")
+      const cards = document.querySelectorAll(".post-card")
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"))
+          btn.classList.add("active")
+          const filter = btn.dataset.filter
+          cards.forEach((card) => {
+            const show = filter === "all" || card.dataset.category === filter
+            card.style.display = show ? "" : "none"
+          })
+        })
+      })
+    </script>
+  </body>
+</html>

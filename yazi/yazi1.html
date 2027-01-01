@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gri Dakikaların Dışında — TEN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cobalt: #0c4a8a;
+        --cobalt-dark: #073361;
+        --amber: #e69d1a;
+        --amber-deep: #b86614;
+        --amber-light: #f5c349;
+        --ink: #0d3b6e;
+        --cream: #fff6df;
+        --spine-w: 92px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        color: var(--ink);
+        background-color: var(--amber);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .engraving-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            circle at 75% 22%,
+            rgba(255, 224, 130, 0.35),
+            transparent 48%
+          ),
+          linear-gradient(180deg, #dc8b18 0%, #e79f1b 45%, #d67e16 100%);
+      }
+
+      .engraving-bg svg {
+        width: 100%;
+        height: 100%;
+        opacity: 0.24;
+        object-fit: cover;
+      }
+
+      .spine {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--spine-w);
+        background: linear-gradient(
+          180deg,
+          var(--cobalt) 0%,
+          var(--cobalt-dark) 100%
+        );
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 0.4rem;
+        box-shadow: 4px 0 0 rgba(12, 74, 138, 0.25);
+      }
+
+      .brand-vertical {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-decoration: none;
+        color: var(--cream);
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        font-size: 1rem;
+        text-transform: uppercase;
+        padding: 0.4rem 0;
+      }
+
+      .spine-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        align-items: center;
+      }
+
+      .spine-nav a {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-decoration: none;
+        color: rgba(255, 246, 223, 0.78);
+        font-size: 0.92rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.2rem;
+        border-left: 2px solid transparent;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+      }
+
+      .spine-nav a:hover,
+      .spine-nav a.active {
+        color: var(--cream);
+        border-left-color: var(--amber-light);
+      }
+
+      .spine-mark {
+        color: var(--amber-light);
+        font-family: "Playfair Display", serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        margin-left: var(--spine-w);
+        padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem) 5rem;
+        max-width: 1220px;
+      }
+
+      .kicker {
+        font-style: italic;
+        font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+        color: var(--cream);
+        text-shadow: 0 2px 0 rgba(12, 74, 138, 0.55);
+        margin: 0 0 0.25rem;
+      }
+
+      .post-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: "Playfair Display", serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--cobalt-dark);
+        border-bottom: 1.5px solid rgba(12, 74, 138, 0.35);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      /* Tam yazı sayfası (article view) */
+      .article-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        text-decoration: none;
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cream);
+        background: var(--cobalt);
+        padding: 0.6rem 1.15rem;
+        box-shadow: 4px 4px 0 rgba(255, 246, 223, 0.45);
+      }
+
+      .back-link:hover {
+        background: var(--cobalt-dark);
+      }
+
+      .article-sheet {
+        background: rgba(255, 246, 223, 0.92);
+        border: 3px solid var(--cobalt);
+        box-shadow: 10px 10px 0 var(--cobalt);
+        padding: clamp(1.5rem, 4vw, 3.25rem);
+      }
+
+      .article-title {
+        margin: 0 0 1.25rem;
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(2.1rem, 5vw, 3.6rem);
+        line-height: 1.04;
+        color: var(--cobalt);
+      }
+
+      .article-lead {
+        font-size: 1.4rem;
+        font-style: italic;
+        line-height: 1.55;
+        color: var(--cobalt-dark);
+        border-left: 4px solid var(--amber-deep);
+        padding-left: 1rem;
+        margin: 0 0 1.8rem;
+      }
+
+      .article-body p {
+        font-size: 1.25rem;
+        line-height: 1.8;
+        margin: 0 0 1.35rem;
+      }
+
+      .article-quote {
+        margin: 2rem 0;
+        padding: 1.2rem 1.5rem;
+        background: rgba(230, 157, 26, 0.24);
+        border-left: 5px solid var(--cobalt);
+        font-style: italic;
+        font-size: 1.3rem;
+        color: var(--cobalt-dark);
+      }
+
+      .article-nav {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid var(--cobalt);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .article-nav a {
+        text-decoration: none;
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        color: var(--cobalt);
+        border: 2px solid var(--cobalt);
+        padding: 0.65rem 1.1rem;
+        background: rgba(247, 192, 68, 0.55);
+      }
+
+      .article-nav a:hover {
+        background: var(--cobalt);
+        color: var(--cream);
+      }
+
+      @media (max-width: 680px) {
+        .spine {
+          position: sticky;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: auto;
+          width: 100%;
+          height: auto;
+          flex-direction: row;
+          padding: 0.75rem 1rem;
+          box-shadow: 0 3px 0 rgba(12, 74, 138, 0.25);
+        }
+
+        .brand-vertical,
+        .spine-nav a {
+          writing-mode: horizontal-tb;
+          transform: none;
+          font-size: 0.82rem;
+          letter-spacing: 0.1em;
+        }
+
+        .spine-nav a.active {
+          border-left: none;
+          border-bottom: 2px solid var(--amber-light);
+        }
+
+        .spine-nav {
+          flex-direction: row;
+          gap: 0.6rem;
+          flex-wrap: wrap;
+        }
+
+        .spine-mark {
+          display: none;
+        }
+
+        .page {
+          margin-left: 0;
+          padding-top: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="engraving-bg" aria-hidden="true">
+      <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#7a3b08" stroke-width="2" fill="none">
+          <path
+            d="M0 70 H1200 M0 130 H1200 M0 190 H1200 M0 250 H1200 M0 310 H1200 M0 370 H1200"
+            stroke-opacity="0.35"
+          />
+          <polygon points="360,900 445,140 530,900" />
+          <rect x="610" y="340" width="160" height="560" />
+          <path d="M610 340 Q690 190 770 340 Z" />
+          <circle cx="445" cy="520" r="46" />
+          <circle cx="690" cy="560" r="42" />
+        </g>
+      </svg>
+    </div>
+
+    <aside class="spine" aria-label="Cilt ve gezinme">
+      <a href="index.html" class="brand-vertical">biriktirici</a>
+      <nav class="spine-nav">
+        <a href="ten.html" class="active">Ten</a>
+        <a href="zetsu.html">Zetsu</a>
+        <a href="ren.html">Ren</a>
+        <a href="hatsu.html">Hatsu</a>
+      </nav>
+      <span class="spine-mark">NO. 01</span>
+    </aside>
+
+    <div class="page">
+      <div class="article-topbar">
+        <a href="ten.html" class="back-link">← Ten Defterine Dön</a>
+        <span class="kicker" style="margin: 0"
+          >Bölüm 01 · Okuma Süresi ~3 dk</span
+        >
+      </div>
+
+      <article class="article-sheet">
+        <div class="post-meta">
+          <span>Zaman</span>
+          <time datetime="2027-01-01">1 Ocak 2027</time>
+        </div>
+
+        <h1 class="article-title">Gri Dakikaların Dışında</h1>
+        <p class="article-lead">
+          Dakikaları tasarruf edilecek bir bakiyeye çevirdiğimizde, dinlemenin
+          ve beklemenin değeri görünmez oluyor. Bazı metinler ancak acele
+          edilmediğinde açılıyor.
+        </p>
+
+        <div class="article-body">
+          <p>
+            Kuledeki kadranlar aynı hızla dönse de zihnin ritmi seçilebilir.
+            Günlük konuşmalarda sıkça "zamanım yok" derken kastettiğimiz şey
+            çoğu zaman boşluk eksikliği değil, dikkatimizi tek bir şeye
+            sabitlemekte zorlanmamızdır.
+          </p>
+          <p>
+            Bir satırı ikinci kez okumak, bir kahvenin soğumasını beklemek ya da
+            yarım kalmış bir düşünceyi aceleyle kapatmamak verimlilik
+            tablolarında karşılık bulmaz. Ama tam da bu duraklamalar, zihnin
+            kendi sesini duyabildiği ender eşiklerdir.
+          </p>
+
+          <blockquote class="article-quote">
+            “Zaman, cebe atılan bozuk para gibi biriktirilmez; ancak
+            yaşandığında ağırlık kazanır.”
+          </blockquote>
+
+          <p>
+            Bu defterdeki yazılar, bitirilmesi gereken görevler değil; bir
+            akşamüstü durup bakılan küçük odalar. Hızın gürültüsü azaldığında
+            metin de kendi gölgesini bırakır.
+          </p>
+        </div>
+
+        <nav class="article-nav" aria-label="Yazı gezinmesi">
+          <a href="ten.html">Tüm Yazılar</a>
+          <a href="yazi-2.html">Sonraki: Gravür Kenarındaki Boşluk →</a>
+        </nav>
+      </article>
+    </div>
+  </body>
+</html>
